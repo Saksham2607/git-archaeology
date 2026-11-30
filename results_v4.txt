@@ -1,0 +1,1 @@
+repo|mode|files|fix_commits|rand10|best10|churn10|sig10|all10|rand20|best20|churn20|sig20|all20|gone|allchg10|allchg20
