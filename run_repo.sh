@@ -3,7 +3,8 @@
 set -e
 url=$1
 name=$2
-cd ~/projects/git-archaeology/repos
+mkdir -p "$(dirname "$0")/repos"
+cd "$(dirname "$0")/repos"
 [ -d "$name" ] || git clone "$url" "$name"
 cd "$name"
 git log --no-merges --name-status -M --pretty=format:'--%h|%aN|%ad|%s' --date=short > ../${name}_log2.txt

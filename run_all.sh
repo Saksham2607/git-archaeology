@@ -1,5 +1,5 @@
 #!/bin/bash
-cd ~/projects/git-archaeology
+cd "$(dirname "$0")"
 echo "repo|mode|files|fix_commits|rand10|best10|churn10|sig10|all10|rand20|best20|churn20|sig20|all20|gone" > results.txt
 while read -r url name; do
   [ -z "$url" ] && continue

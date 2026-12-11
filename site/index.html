@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Archaeology</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">&#9935; Git Archaeology</span>
+  <button id="theme">Theme</button>
+</header>
+<main>
+  <section class="hero">
+    <h1>See how a project really changed</h1>
+    <p>Paste a public GitHub link. We read its commit history (who changed which file, and
+      when) and lay it out as a timeline. For the architecture chart we also read the
+      import lines at the top of its source files. Nothing is run.</p>
+    <div class="ask">
+      <input id="url" type="text" placeholder="https://github.com/owner/name" autocomplete="off">
+      <button id="go">Analyze</button>
+    </div>
+    <div id="samples" class="chips"></div>
+    <div id="status"></div>
+  </section>
+
+  <section id="results" hidden>
+    <h2 id="title"></h2>
+    <p id="context" class="muted"></p>
+    <div id="stats" class="cards"></div>
+    <h3>Files that changed most</h3>
+    <div id="toplist"></div>
+    <h3>Project structure</h3>
+    <p id="archcap" class="muted"></p>
+    <div id="arch" class="flow"></div>
+    <h3>Architecture flowchart</h3>
+    <p id="depscap" class="muted"></p>
+    <div id="deps" class="flow"></div>
+    <h3>Change flow</h3>
+    <p id="flowcap" class="muted"></p>
+    <div id="flow" class="flow"></div>
+    <h3>Connections flowchart</h3>
+    <p id="graphcap" class="muted"></p>
+    <div id="graph" class="flow"></div>
+    <div id="edgeinfo" class="muted"></div>
+    <h3>Map: where changes happen</h3>
+    <p class="muted">Each rectangle is a source file inside its folder. Bigger means more commits touched it. Click one to see its commits.</p>
+    <div id="map" class="flow"></div>
+    <h3>Commit timeline</h3>
+    <div class="bar">
+      <input id="filter" type="text" placeholder="Filter by file, person or message">
+      <label><input type="checkbox" id="onlySrc"> Source files only</label>
+    </div>
+    <div id="timeline"></div>
+    <p id="limits" class="muted"></p>
+  </section>
+
+  <p class="note"><b>What this shows and does not show.</b> Only the commit history and import
+    lines of public GitHub projects that are not very large. It shows where change happened, not where bugs are: in our
+    test on 14 projects, bug fixes did not gather in the most-changed files more than other
+    changes did. Commits touching more than 30 files are left out of the counts but still listed.
+    Files marked with a faded name are not source code.</p>
+</main>
+<script src="app.js"></script>
+<script src="flow.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="graph.js"></script>
+<script src="arch.js"></script>
+<script src="deps.js"></script>
+</body>
+</html>
