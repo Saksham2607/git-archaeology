@@ -148,5 +148,5 @@ different numbers from the table above.
 ## Credit and how this was built
 
 The idea of reading a codebase through its history comes from Adam Tornhill's *Your Code as a Crime Scene* and
-tools such as code-maat and CodeScene. This is a small independent implementation built as a learning project.
+tools such as code-maat and CodeScene. This is a small implementation built as a learning project.
 The validation numbers above are computed from `results.txt` and `results_strict.txt` in this repository.
