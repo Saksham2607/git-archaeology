@@ -1,7 +1,7 @@
 // The analysis server. On your own computer it is the local one; on the internet it is the
 // free Render server. The Render address is filled in after we create it (until then the
 // online page says live analysis is not connected, and the instant examples still work).
-const RENDER_URL = "https://REPLACE-ME.onrender.com";
+const RENDER_URL = "https://git-archaeology.onrender.com";
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API = IS_LOCAL ? "http://localhost:9000" : RENDER_URL;
 const API_READY = IS_LOCAL || !RENDER_URL.includes("REPLACE-ME");
