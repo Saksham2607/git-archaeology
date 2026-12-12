@@ -9,6 +9,15 @@ together, how the folders depend on each other, and who touched what, all read f
 > **What it is, and what it is not.** It shows *where change happens*. It does **not** show where bugs are.
 > I tested that claim on 14 open-source projects and it did not hold (see [What I tested](#what-i-tested-and-what-i-found)).
 
+## Live demo
+
+**<https://git-archaeology.vercel.app>**. The 14 examples load instantly. You can also paste any public GitHub link.
+
+Pasting a link runs on a free server, so please expect some limits. If nobody used it for about 15 minutes the
+server is asleep and the first analysis can take around a minute longer. In my own tests, my own repository
+finished in a couple of seconds and `pallets/jinja` (a few thousand commits) in under 30 seconds, but I tried only
+a handful of projects. Very large repositories can be refused or fail, because the free server has little memory.
+
 ## What you get
 
 - **Files that changed most**, with how many commits and how many different people touched each.
@@ -50,10 +59,20 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>. The 14 examples work with window 2 alone.
 
-Limits of the analysis server: public GitHub repositories only, up to about 300 MB, a download time limit of
-3 minutes, and it asks the GitHub API for the repository size without a login, so GitHub's anonymous rate limit
-(60 requests per hour per address) applies. The repository is downloaded to a temporary folder and deleted when
-the analysis finishes. Finished results are kept in memory for an hour.
+Limits of the analysis server: public GitHub repositories only, up to about 300 MB, and a download time limit of
+3 minutes. It asks the GitHub API for the repository size without a login, so GitHub's anonymous rate limit
+(60 requests per hour per address) applies; if that check fails, the analysis goes ahead without the size
+check (an optional `GITHUB_TOKEN` setting raises the limit). The repository is downloaded to a temporary folder
+and deleted when the analysis finishes. Finished results are kept in memory for an hour.
+
+## How it is hosted
+
+- **The page** (`site/`) is plain files on Vercel's free plan.
+- **The analysis server** (`server.py`) runs from the `Dockerfile` on Render's free plan, which has 512 MB of
+  memory and a small share of one CPU. It falls asleep when idle, which is why the first request can be slow.
+  The page tells the server to wake up as soon as it opens.
+- The server only accepts browser requests from the addresses listed in its `ALLOWED_ORIGINS` setting.
+- On your own computer none of this is needed, see the section above.
 
 ## What I tested and what I found
 
@@ -135,6 +154,7 @@ arrow points at one file of that folder; imports written with unusual build setu
 | `imports.py` | Finds which file imports which (per-language readers) |
 | `pipeline.py` | Downloads a repository and builds the result the page shows |
 | `server.py` | Small FastAPI server around the pipeline (`/api/analyze`, `/api/health`) |
+| `Dockerfile`, `.dockerignore` | Recipe to run the server online (Python plus git) |
 | `export.py`, `run_export.sh` | Rebuild the 14 example files in `site/data/` (needs the clones in `repos/`) |
 | `validate.py`, `run_repo.sh`, `run_all.sh`, `run_strict.sh` | The validation experiment, results in `results.txt` and `results_strict.txt` |
 | `analyze.py`, `bugfix.py`, `cochange.py`, `commit_sizes.py`, `metrics.py` | Earlier experiment scripts, kept for reference |
