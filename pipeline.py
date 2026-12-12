@@ -41,24 +41,35 @@ def parse_url(url):
 
 
 def repo_size_kb(owner, name):
+    """Ask GitHub how big the repository is (in KB).
+
+    Returns None when GitHub cannot tell us (busy, rate limit, no network).
+    That is on purpose: the check is only a safety net, so a failed check
+    must not block the analysis. The download has its own time limit.
+    """
+    headers = {"User-Agent": "git-archaeology"}
+    # Optional: a GitHub token with NO permissions raises the allowed number
+    # of questions per hour from 60 to 5000. Only used if the setting exists.
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{owner}/{name}",
-        headers={"User-Agent": "git-archaeology"})
+        f"https://api.github.com/repos/{owner}/{name}", headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             return json.load(response)["size"]
     except urllib.error.HTTPError as err:
         if err.code == 404:
             raise AnalysisError("That repository was not found. Is it public?")
-        raise AnalysisError("GitHub did not answer. Please try again in a few minutes.")
+        return None   # rate limit or GitHub trouble: skip the size check
     except Exception:
-        raise AnalysisError("Could not reach GitHub. Please try again.")
+        return None   # no network answer: skip the size check
 
 
 def analyze_url(url):
     owner, name = parse_url(url)
     size = repo_size_kb(owner, name)
-    if size > MAX_REPO_KB:
+    if size is not None and size > MAX_REPO_KB:
         raise AnalysisError(
             f"This repository is about {size // 1000} MB, which is over the "
             f"{MAX_REPO_KB // 1000} MB limit for this free demo.")

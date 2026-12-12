@@ -1,0 +1,11 @@
+# Things the server does not need, so they are left out of the image.
+.git
+repos/
+__pycache__/
+*.pyc
+.DS_Store
+site/
+screenshots/
+old_results/
+results.txt
+results_strict.txt

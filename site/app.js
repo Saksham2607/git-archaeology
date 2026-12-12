@@ -1,4 +1,10 @@
-const API = "http://localhost:9000";   // the analysis server (changes when we deploy)
+// The analysis server. On your own computer it is the local one; on the internet it is the
+// free Render server. The Render address is filled in after we create it (until then the
+// online page says live analysis is not connected, and the instant examples still work).
+const RENDER_URL = "https://REPLACE-ME.onrender.com";
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const API = IS_LOCAL ? "http://localhost:9000" : RENDER_URL;
+const API_READY = IS_LOCAL || !RENDER_URL.includes("REPLACE-ME");
 const SAMPLES = ["flask", "requests", "click", "httpx", "black", "pytest", "express",
                  "axios", "vuecore", "gin", "cobra", "ripgrep", "gson", "redis"];
 const PAGE = 60;      // how many commits to draw at a time
@@ -54,14 +60,30 @@ async function loadSample(name) {
   }
 }
 
+// Free servers fall asleep when nobody uses them. Knocking on the door as soon as the page
+// opens starts waking it up, so it is often ready by the time someone pastes a link.
+// Errors are ignored on purpose: this is only a nudge.
+if (API_READY) {
+  fetch(API + "/api/health").catch(() => {});
+}
+
 async function analyze() {
   const url = $("url").value.trim();
   if (!url) { setStatus("Paste a GitHub link first.", true); return; }
+  if (!API_READY) {
+    setStatus("Live analysis is not connected on this page yet. The instant examples above " +
+              "still work.", true);
+    return;
+  }
   setBusy(true);
   setStatus("Downloading the project's history and analyzing it. This usually takes 5 to 60 " +
             "seconds, and up to a couple of minutes if the server was asleep.");
+  // if it is still going after 12 seconds, explain why (the free server may be waking up)
+  const slowTimer = setTimeout(() => setStatus(
+    "Still working. The free server may have been asleep, and waking it takes about a " +
+    "minute. Please keep this page open."), 12000);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 180000);
+  const timer = setTimeout(() => controller.abort(), 240000);
   let result = null;
   try {
     const res = await fetch(API + "/api/analyze?url=" + encodeURIComponent(url),
@@ -79,6 +101,7 @@ async function analyze() {
       : "Could not reach the analysis server. Is it running? The instant examples still work.", true);
   } finally {
     clearTimeout(timer);
+    clearTimeout(slowTimer);
     setBusy(false);
   }
   if (result) {

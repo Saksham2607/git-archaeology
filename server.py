@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 
@@ -13,10 +14,20 @@ MAX_CACHED = 50        # remember at most this many repositories
 
 app = FastAPI()
 
-# only our own page may call this server from a browser
+# only our own page may call this server from a browser.
+# These two always work (running on your own computer).
+ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
+# On the internet, the page lives at another address. We read it from the
+# ALLOWED_ORIGINS setting (several addresses allowed, separated by commas).
+# The trailing "/" is removed because the browser never sends one.
+for extra in os.environ.get("ALLOWED_ORIGINS", "").split(","):
+    extra = extra.strip().rstrip("/")
+    if extra:
+        ORIGINS.append(extra)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
+    allow_origins=ORIGINS,
     allow_methods=["GET"],
     allow_headers=["*"],
 )
